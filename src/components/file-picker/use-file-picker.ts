@@ -5,19 +5,17 @@ import type {FilePickerStateAPI} from './use-file-picker-state.js';
 type UseFilePickerProps = {
   isDisabled?: boolean;
   state: FilePickerStateAPI;
-  onSelect?: OnSelectCallback;
-  onCancel?: OnCancelCallback;
+  onSelect?: OnSelectCallback | undefined;
+  onCancel?: OnCancelCallback | undefined;
 };
 
 function isSelectableEntry(
   entry: {kind: string; symlinkTargetKind?: string},
   fileTypes: string,
 ): boolean {
-  if (fileTypes === 'files') {
-    return entry.kind === 'file' || (entry.kind === 'symlink' && entry.symlinkTargetKind === 'file');
-  }
-
-  return fileTypes === 'directories' ? entry.kind === 'directory' || (entry.kind === 'symlink' && entry.symlinkTargetKind === 'directory') : true;
+  // A symlink counts as the kind of its target.
+  const kind = entry.kind === 'symlink' ? entry.symlinkTargetKind : entry.kind;
+  return fileTypes === 'files' ? kind === 'file' : fileTypes !== 'directories' || kind === 'directory';
 }
 
 export function useFilePicker({

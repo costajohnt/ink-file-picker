@@ -24,4 +24,4 @@ export {useDirectoryReader} from './components/file-picker/use-directory-reader.
 
 // Utilities
 export {formatSize} from './lib/format-size.js';
-export {truncatePath} from './lib/path-utils.js';
+export {truncatePath} from './lib/path-utilities.js';

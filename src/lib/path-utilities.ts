@@ -15,8 +15,8 @@ export function truncatePath(fullPath: string, maxLength: number): string {
   const segments = fullPath.split(sep).filter(Boolean);
   let result = '';
 
-  for (let i = segments.length - 1; i >= 0; i--) {
-    const candidate = sep + segments.slice(i).join(sep);
+  for (let index = segments.length - 1; index >= 0; index--) {
+    const candidate = sep + segments.slice(index).join(sep);
     if (candidate.length + 3 > maxLength) {
       break;
     }

@@ -25,12 +25,12 @@ import {FilePicker} from '../src/components/file-picker/file-picker.js';
 // Real filesystem: Back must never get stuck after Enter on a path that
 // resolves to the current directory.
 
-function plain(frame: string | undefined): string {
-  return stripVTControlCharacters(frame ?? '');
+function plain(frame = ''): string {
+  return stripVTControlCharacters(frame);
 }
 
 async function settle(turns = 10): Promise<void> {
-  for (let i = 0; i < turns; i++) {
+  for (let index = 0; index < turns; index++) {
     await new Promise(resolve => {
       setTimeout(resolve, 0);
     });

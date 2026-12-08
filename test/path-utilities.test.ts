@@ -1,6 +1,6 @@
 import {sep, join} from 'node:path';
 import {describe, it, expect} from 'vitest';
-import {truncatePath} from '../src/lib/path-utils.js';
+import {truncatePath} from '../src/lib/path-utilities.js';
 
 describe('truncatePath', () => {
   it('returns short paths unchanged', () => {

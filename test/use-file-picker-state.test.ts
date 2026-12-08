@@ -298,7 +298,7 @@ describe('reducer', () => {
     });
 
     it('scrolls visible window down when focus exceeds visibleToIndex', () => {
-      const entries = Array.from({length: 15}, (_, i) => makeEntry(`file-${String(i).padStart(2, '0')}`));
+      const entries = Array.from({length: 15}, (_, index) => makeEntry(`file-${String(index).padStart(2, '0')}`));
       const state = makeBrowsingState(entries, {
         focusedEntryName: 'file-09',
         visibleFromIndex: 0,
@@ -334,7 +334,7 @@ describe('reducer', () => {
     });
 
     it('scrolls visible window up when focus is below visibleFromIndex', () => {
-      const entries = Array.from({length: 15}, (_, i) => makeEntry(`file-${String(i).padStart(2, '0')}`));
+      const entries = Array.from({length: 15}, (_, index) => makeEntry(`file-${String(index).padStart(2, '0')}`));
       const state = makeBrowsingState(entries, {
         focusedEntryName: 'file-05',
         visibleFromIndex: 5,
@@ -361,7 +361,7 @@ describe('reducer', () => {
     });
 
     it('resets visible window to top', () => {
-      const entries = Array.from({length: 15}, (_, i) => makeEntry(`file-${i}`));
+      const entries = Array.from({length: 15}, (_, index) => makeEntry(`file-${index}`));
       const state = makeBrowsingState(entries, {
         focusedEntryName: 'file-14',
         visibleFromIndex: 5,
@@ -386,7 +386,7 @@ describe('reducer', () => {
     });
 
     it('sets visible window to bottom', () => {
-      const entries = Array.from({length: 15}, (_, i) => makeEntry(`file-${i}`));
+      const entries = Array.from({length: 15}, (_, index) => makeEntry(`file-${index}`));
       const state = makeBrowsingState(entries, {
         focusedEntryName: 'file-0',
         visibleFromIndex: 0,
@@ -825,7 +825,7 @@ describe('reducer', () => {
     });
 
     it('resets visible window to top', () => {
-      const entries = Array.from({length: 15}, (_, i) => makeEntry(`file-${i}`));
+      const entries = Array.from({length: 15}, (_, index) => makeEntry(`file-${index}`));
       const state = makeBrowsingState(entries, {
         mode: 'filtering',
         filterText: '',
@@ -1004,7 +1004,7 @@ describe('reducer', () => {
 
     it('preserves focus and keeps it on-screen when the focused entry survives', () => {
       // 100 entries, window of 10 scrolled to [35, 45), focus at index 40.
-      const raw = Array.from({length: 100}, (_, i) => makeEntry(`file-${String(i).padStart(3, '0')}.ts`));
+      const raw = Array.from({length: 100}, (_, index) => makeEntry(`file-${String(index).padStart(3, '0')}.ts`));
       const state = makeBrowsingState(raw, {
         rawEntries: raw,
         focusedEntryName: 'file-040.ts',
@@ -1027,7 +1027,7 @@ describe('reducer', () => {
     });
 
     it('resets the window to the top when the focused entry disappears', () => {
-      const raw = Array.from({length: 50}, (_, i) => makeEntry(`file-${String(i).padStart(2, '0')}.ts`));
+      const raw = Array.from({length: 50}, (_, index) => makeEntry(`file-${String(index).padStart(2, '0')}.ts`));
       const state = makeBrowsingState(raw, {
         rawEntries: raw,
         focusedEntryName: 'file-40.ts',

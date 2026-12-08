@@ -5,7 +5,7 @@ import type {FilePickerThemeStyles} from '../../types.js';
 
 type FilePickerStatusProps = {
   type: 'loading' | 'error';
-  message?: string;
+  message?: string | undefined;
   styles: FilePickerThemeStyles;
 };
 
@@ -30,7 +30,7 @@ function useSpinner(isActive: boolean): string {
 
 export function FilePickerStatus({
   type,
-  message,
+  message: errorText = 'Unknown error',
   styles,
 }: FilePickerStatusProps) {
   const spinnerChar = useSpinner(type === 'loading');
@@ -49,7 +49,6 @@ export function FilePickerStatus({
   }
 
   if (type === 'error') {
-    const errorText = message ?? 'Unknown error';
     return (
       <Text {...styles.error()} aria-label={`Error: ${errorText}`}>
         x Error: {errorText}

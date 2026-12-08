@@ -22,7 +22,7 @@ const STAT_CONCURRENCY = 10;
 async function mapWithConcurrency<T, R>(
   items: readonly T[],
   limit: number,
-  fn: (item: T, index: number) => Promise<R>,
+  function_: (item: T, index: number) => Promise<R>,
 ): Promise<R[]> {
   const results: R[] = [];
   let nextIndex = 0;
@@ -30,7 +30,7 @@ async function mapWithConcurrency<T, R>(
   async function worker(): Promise<void> {
     while (nextIndex < items.length) {
       const index = nextIndex++;
-      results[index] = await fn(items[index]!, index);
+      results[index] = await function_(items[index]!, index);
     }
   }
 
@@ -44,11 +44,11 @@ async function mapWithConcurrency<T, R>(
  Uses fs.readdir with { withFileTypes: true } for efficiency.
  */
 export async function readDirectory(
-  dirPath: string,
+  directoryPath: string,
   options: ReadDirectoryOptions = {},
 ): Promise<FileEntry[]> {
   const {followSymlinks = true} = options;
-  const resolvedPath = resolve(dirPath);
+  const resolvedPath = resolve(directoryPath);
 
   const dirents = await readdir(resolvedPath, {withFileTypes: true});
 
@@ -86,8 +86,8 @@ export async function readDirectory(
       } else if (dirent.isDirectory()) {
         kind = 'directory';
         try {
-          const dirStat = await stat(entryPath);
-          modifiedAt = dirStat.mtimeMs;
+          const directoryStat = await stat(entryPath);
+          modifiedAt = directoryStat.mtimeMs;
         } catch {
           // Permission denied -- leave defaults
         }
@@ -109,8 +109,8 @@ export async function readDirectory(
         size,
         modifiedAt,
         isHidden,
-        symlinkTarget,
-        symlinkTargetKind,
+        ...(symlinkTarget !== undefined && {symlinkTarget}),
+        ...(symlinkTargetKind !== undefined && {symlinkTargetKind}),
       };
     },
   );

@@ -97,19 +97,19 @@ export type ConfigProps = {
 // --- Helpers ---
 
 function compareEntries(a: FileEntry, b: FileEntry): number {
-  const isDirA = a.kind === 'directory' || (a.kind === 'symlink' && a.symlinkTargetKind === 'directory');
-  const isDirB = b.kind === 'directory' || (b.kind === 'symlink' && b.symlinkTargetKind === 'directory');
+  const isDirectoryA = a.kind === 'directory' || (a.kind === 'symlink' && a.symlinkTargetKind === 'directory');
+  const isDirectoryB = b.kind === 'directory' || (b.kind === 'symlink' && b.symlinkTargetKind === 'directory');
 
-  if (isDirA && !isDirB) {
+  if (isDirectoryA && !isDirectoryB) {
     return -1;
   }
 
-  return !isDirA && isDirB ? 1 : a.name.localeCompare(b.name, undefined, {sensitivity: 'base'});
+  return !isDirectoryA && isDirectoryB ? 1 : a.name.localeCompare(b.name, undefined, {sensitivity: 'base'});
 }
 
 function applyStaticFilters(
   entries: FileEntry[],
-  state: {showHidden: boolean; fileTypes: FileTypeFilter; filter?: EntryFilter},
+  state: {showHidden: boolean; fileTypes: FileTypeFilter; filter?: EntryFilter | undefined},
 ): FileEntry[] {
   let result = entries;
 
@@ -128,19 +128,19 @@ function applyStaticFilters(
   // they remain navigable, UNLESS fileTypes is 'directories' (then the filter
   // should apply to them too).
   if (state.filter !== undefined && state.filter !== '') {
-    const isExemptDirs = state.fileTypes !== 'directories';
-    const isDirLike = (entry: FileEntry) =>
+    const isExemptDirectories = state.fileTypes !== 'directories';
+    const isDirectoryLike = (entry: FileEntry) =>
       entry.kind === 'directory' || (entry.kind === 'symlink' && entry.symlinkTargetKind === 'directory');
 
     if (typeof state.filter === 'string') {
       const isMatch = picomatch(state.filter);
       result = result.filter(entry =>
-        (isExemptDirs && isDirLike(entry)) || isMatch(entry.name),
+        (isExemptDirectories && isDirectoryLike(entry)) || isMatch(entry.name),
       );
     } else {
-      const fn = state.filter;
+      const isAccepted = state.filter;
       result = result.filter(entry =>
-        (isExemptDirs && isDirLike(entry)) || fn(entry),
+        (isExemptDirectories && isDirectoryLike(entry)) || isAccepted(entry),
       );
     }
   }
@@ -169,9 +169,9 @@ function isWithinRoot(target: string, root: string): boolean {
     return true;
   }
 
-  const rel = relative(root, resolvedTarget);
+  const relativePath = relative(root, resolvedTarget);
   // `..config` is a legitimate child; only `..` itself or `../...` escapes.
-  return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+  return relativePath !== '' && relativePath !== '..' && !relativePath.startsWith(`..${sep}`) && !isAbsolute(relativePath);
 }
 
 /**
@@ -208,8 +208,8 @@ function haveSameEntries(a: FileEntry[], b: FileEntry[]): boolean {
     return false;
   }
 
-  for (const [i, element] of a.entries()) {
-    if (element!.path !== b[i]!.path) {
+  for (const [index, element] of a.entries()) {
+    if (element!.path !== b[index]!.path) {
       return false;
     }
   }
@@ -237,13 +237,9 @@ function navigateIntoDirectory(state: FilePickerState, name: string): FilePicker
 
   // Sandbox: a symlink target is an absolute realpath that can point
   // anywhere, so refuse to follow one that escapes rootPath.
-  if (!isWithinSandbox(targetPath, state)) {
-    return state;
-  }
-
   // A self-symlink (dir/self -> .) or Enter on the failed dir in error mode
   // targets the current dir; pushing it would leave Back stuck on it.
-  if (targetPath === state.currentPath) {
+  if (!isWithinSandbox(targetPath, state) || targetPath === state.currentPath) {
     return state;
   }
 
@@ -263,9 +259,9 @@ export function reducer(state: FilePickerState, action: FilePickerAction): FileP
       // A fresh navigation to an explicit path (e.g. initialPath changed):
       // reset history and selection. Clamp into rootPath so a new initialPath
       // outside the sandbox cannot escape it.
-      const targetPath = state.rootPath !== undefined && state.rootPath !== '' && !isWithinSandbox(action.path, state)
-        ? state.rootPath
-        : action.path;
+      const targetPath = state.rootPath === undefined || state.rootPath === '' || isWithinSandbox(action.path, state)
+        ? action.path
+        : state.rootPath;
       return {
         ...state,
         mode: 'loading',
@@ -323,12 +319,8 @@ export function reducer(state: FilePickerState, action: FilePickerAction): FileP
 
       const popped = history.pop();
       const targetPath = popped ?? dirname(state.currentPath);
-      if (targetPath === state.currentPath) {
-        return state;
-      }
-
       // Sandbox: refuse to navigate above rootPath.
-      if (!isWithinSandbox(targetPath, state)) {
+      if (targetPath === state.currentPath || !isWithinSandbox(targetPath, state)) {
         return state;
       }
 
@@ -635,7 +627,7 @@ export function reducer(state: FilePickerState, action: FilePickerAction): FileP
 
 // --- Initial State ---
 
-type InitArgs = {
+type InitArguments = {
   initialPath: string;
   maxHeight: number;
   showHidden: boolean;
@@ -649,14 +641,14 @@ type InitArgs = {
   rootPath: string | undefined;
 };
 
-function createInitialState(args: InitArgs): FilePickerState {
-  const rootPath = args.rootPath === undefined || args.rootPath === '' ? undefined : resolve(args.rootPath);
+function createInitialState(arguments_: InitArguments): FilePickerState {
+  const rootPath = arguments_.rootPath === undefined || arguments_.rootPath === '' ? undefined : resolve(arguments_.rootPath);
   const rootRealPath = rootPath === undefined || rootPath === '' ? undefined : canonicalize(rootPath);
   // Clamp the starting path into the sandbox: an initialPath outside rootPath
   // falls back to rootPath itself.
-  const currentPath = rootPath !== undefined && rootPath !== '' && !isWithinSandbox(args.initialPath, {rootPath, rootRealPath})
-    ? rootPath
-    : args.initialPath;
+  const currentPath = rootPath === undefined || rootPath === '' || isWithinSandbox(arguments_.initialPath, {rootPath, rootRealPath})
+    ? arguments_.initialPath
+    : rootPath;
 
   return {
     mode: 'loading',
@@ -670,14 +662,14 @@ function createInitialState(args: InitArgs): FilePickerState {
     selectedPaths: new Set(),
     visibleFromIndex: 0,
     visibleToIndex: 0,
-    visibleEntryCount: args.maxHeight,
+    visibleEntryCount: arguments_.maxHeight,
     filterText: '',
     errorMessage: undefined,
-    showHidden: args.showHidden,
-    showDetails: args.showDetails,
-    multiSelect: args.multiSelect,
-    fileTypes: args.fileTypes,
-    filter: args.filter,
+    showHidden: arguments_.showHidden,
+    showDetails: arguments_.showDetails,
+    multiSelect: arguments_.multiSelect,
+    fileTypes: arguments_.fileTypes,
+    filter: arguments_.filter,
     rootPath,
     rootRealPath,
   };
