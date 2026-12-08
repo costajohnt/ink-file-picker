@@ -31,25 +31,25 @@ describe('readDirectory', () => {
   it('identifies files vs directories', async () => {
     const entries = await readDirectory(FIXTURES_DIR);
 
-    const src = entries.find(entry => entry.name === 'src');
-    expect(src?.kind).toBe('directory');
+    const source = entries.find(entry => entry.name === 'src');
+    expect(source?.kind).toBe('directory');
 
-    const pkg = entries.find(entry => entry.name === 'package.json');
-    expect(pkg?.kind).toBe('file');
+    const package_ = entries.find(entry => entry.name === 'package.json');
+    expect(package_?.kind).toBe('file');
   });
 
   it('populates size for files', async () => {
     const entries = await readDirectory(FIXTURES_DIR);
 
-    const pkg = entries.find(entry => entry.name === 'package.json');
-    expect(pkg?.size).toBeGreaterThan(0);
+    const package_ = entries.find(entry => entry.name === 'package.json');
+    expect(package_?.size).toBeGreaterThan(0);
   });
 
   it('populates modifiedAt for files', async () => {
     const entries = await readDirectory(FIXTURES_DIR);
 
-    const pkg = entries.find(entry => entry.name === 'package.json');
-    expect(pkg?.modifiedAt).toBeGreaterThan(0);
+    const package_ = entries.find(entry => entry.name === 'package.json');
+    expect(package_?.modifiedAt).toBeGreaterThan(0);
   });
 
   it('detects hidden files', async () => {
@@ -59,15 +59,15 @@ describe('readDirectory', () => {
     expect(hidden).toBeDefined();
     expect(hidden?.isHidden).toBe(true);
 
-    const pkg = entries.find(entry => entry.name === 'package.json');
-    expect(pkg?.isHidden).toBe(false);
+    const package_ = entries.find(entry => entry.name === 'package.json');
+    expect(package_?.isHidden).toBe(false);
   });
 
   it('sets correct absolute paths', async () => {
     const entries = await readDirectory(FIXTURES_DIR);
 
-    const pkg = entries.find(entry => entry.name === 'package.json');
-    expect(pkg?.path).toBe(join(FIXTURES_DIR, 'package.json'));
+    const package_ = entries.find(entry => entry.name === 'package.json');
+    expect(package_?.path).toBe(join(FIXTURES_DIR, 'package.json'));
   });
 
   it('throws on non-existent directory', async () => {
@@ -83,15 +83,15 @@ describe('readDirectory with many symlinks (bounded concurrency)', () => {
 
   beforeAll(async () => {
     temporary = await mkdtemp(join(tmpdir(), 'ink-file-picker-symlinks-'));
-    const targetDir = join(temporary, 'target-dir');
+    const targetDirectory = join(temporary, 'target-dir');
     const targetFile = join(temporary, 'target-file.txt');
-    await mkdir(targetDir);
+    await mkdir(targetDirectory);
     await writeFile(targetFile, 'hello');
 
     // A mix of symlinks-to-dir, symlinks-to-file, and one broken symlink.
-    for (let i = 0; i < linkCount; i++) {
-      const dest = i % 2 === 0 ? targetDir : targetFile;
-      await symlink(dest, join(temporary, `link-${String(i).padStart(2, '0')}`));
+    for (let index = 0; index < linkCount; index++) {
+      const destination = index % 2 === 0 ? targetDirectory : targetFile;
+      await symlink(destination, join(temporary, `link-${String(index).padStart(2, '0')}`));
     }
 
     await symlink(join(temporary, 'nope-does-not-exist'), join(temporary, 'broken-link'));
@@ -111,8 +111,8 @@ describe('readDirectory with many symlinks (bounded concurrency)', () => {
       expect(link.symlinkTargetKind).toBeDefined();
     }
 
-    const dirLink = entries.find(entry => entry.name === 'link-00');
-    expect(dirLink?.symlinkTargetKind).toBe('directory');
+    const directoryLink = entries.find(entry => entry.name === 'link-00');
+    expect(directoryLink?.symlinkTargetKind).toBe('directory');
     const fileLink = entries.find(entry => entry.name === 'link-01');
     expect(fileLink?.symlinkTargetKind).toBe('file');
   });

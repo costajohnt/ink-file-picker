@@ -35,8 +35,8 @@ export function FilePickerFooter({
 
   return (
     <Box {...styles.footer()} aria-role="toolbar">
-      {hints.map(({key, action}, i) => (
-        <Box key={i} marginRight={1}>
+      {hints.map(({key, action}, index) => (
+        <Box key={index} marginRight={1}>
           {key === '' ? null : <Text {...styles.footerKey()}>[{key}]</Text>}
           <Text {...styles.footerDescription()}> {action}</Text>
         </Box>

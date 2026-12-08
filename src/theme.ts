@@ -25,13 +25,13 @@ const theme: FilePickerTheme = {
       gap: 1,
       paddingLeft: isFocused ? 0 : 2,
     }),
-    entryIcon: ({kind}): TextProps => ({
-      color: kind === 'directory'
-        ? 'cyan'
-        : (kind === 'symlink'
-          ? 'magenta'
-          : undefined),
-    }),
+    entryIcon({kind}): TextProps {
+      if (kind === 'directory') {
+        return {color: 'cyan'};
+      }
+
+      return kind === 'symlink' ? {color: 'magenta'} : {};
+    },
     entryName({isFocused, isSelected, kind}): TextProps {
       let color: string | undefined;
       if (isSelected) {
@@ -42,7 +42,7 @@ const theme: FilePickerTheme = {
         color = kind === 'directory' ? 'cyan' : 'blue';
       }
 
-      return {color, bold: isFocused};
+      return {...(color !== undefined && {color}), bold: isFocused};
     },
     entryDetails: (): TextProps => ({
       dimColor: true,

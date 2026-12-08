@@ -57,11 +57,10 @@ export function FilePicker(props: FilePickerProps) {
     onDirectoryChange?.(state.currentPath);
   }, [state.currentPath, onDirectoryChange]);
 
-  const theme = useMemo(
+  const {styles, config} = useMemo(
     () => mergeTheme(defaultTheme, themeOverrides),
     [themeOverrides],
   );
-  const {styles, config} = theme;
   const isScreenReaderEnabled = useIsScreenReaderEnabled();
 
   return (

@@ -61,7 +61,7 @@ export function FilePickerEntry({
       <Text
         {...styles.entryName({isFocused, isSelected, kind: entry.kind})}
         wrap="truncate"
-        aria-label={isScreenReaderEnabled ? `${entry.name}, ${entry.kind}` : undefined}
+        {...(isScreenReaderEnabled && {'aria-label': `${entry.name}, ${entry.kind}`})}
       >
         {displayName}
       </Text>

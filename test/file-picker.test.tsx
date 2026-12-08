@@ -40,8 +40,8 @@ const defaultEntries: FileEntry[] = [
 ];
 
 // Strip ANSI colour codes so content checks hold under FORCE_COLOR.
-function stripAnsi(frame: string | undefined): string {
-  return stripVTControlCharacters(frame ?? '');
+function stripAnsi(frame = ''): string {
+  return stripVTControlCharacters(frame);
 }
 
 /**
@@ -112,7 +112,7 @@ async function frameChange(lastFrame: () => string | undefined, action: () => vo
  event-loop turns is deterministic regardless of machine load.
  */
 async function settle(turns = 10): Promise<void> {
-  for (let i = 0; i < turns; i++) {
+  for (let index = 0; index < turns; index++) {
     await new Promise(resolve => {
       setTimeout(resolve, 0);
     });
@@ -153,9 +153,9 @@ describe('FilePicker', () => {
 
       const frame = lastFrame();
       // node_modules/ and src/ should appear before package.json and README.md
-      const srcIdx = frame!.indexOf('node_modules');
-      const pkgIdx = frame!.indexOf('package.json');
-      expect(srcIdx).toBeLessThan(pkgIdx);
+      const sourceIndex = frame!.indexOf('node_modules');
+      const packageIndex = frame!.indexOf('package.json');
+      expect(sourceIndex).toBeLessThan(packageIndex);
     });
 
     it('shows focus indicator on first entry', async () => {
@@ -262,10 +262,10 @@ describe('FilePicker', () => {
 
     it('enters directory on Enter', async () => {
       // First call returns default entries; second call for src/ contents
-      const srcEntries = [makeEntry('index.ts')];
+      const sourceEntries = [makeEntry('index.ts')];
       mockReadDirectory
         .mockResolvedValueOnce(defaultEntries)
-        .mockResolvedValueOnce(srcEntries);
+        .mockResolvedValueOnce(sourceEntries);
 
       const {lastFrame, stdin} = render(
         <FilePicker initialPath="/mock" />,
@@ -615,8 +615,8 @@ describe('FilePicker', () => {
 
   describe('reactive props (more)', () => {
     it('applies maxHeight changes at runtime', async () => {
-      const entries = Array.from({length: 20}, (_, i) =>
-        makeEntry(`file-${String(i).padStart(2, '0')}.ts`),
+      const entries = Array.from({length: 20}, (_, index) =>
+        makeEntry(`file-${String(index).padStart(2, '0')}.ts`),
       );
       mockReadDirectory.mockResolvedValue(entries);
 
@@ -768,8 +768,8 @@ describe('FilePicker', () => {
 
   describe('virtual scrolling', () => {
     it('shows only maxHeight entries', async () => {
-      const entries = Array.from({length: 20}, (_, i) =>
-        makeEntry(`file-${String(i).padStart(2, '0')}.ts`),
+      const entries = Array.from({length: 20}, (_, index) =>
+        makeEntry(`file-${String(index).padStart(2, '0')}.ts`),
       );
       mockReadDirectory.mockResolvedValue(entries);
 
